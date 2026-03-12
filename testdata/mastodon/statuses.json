@@ -1,0 +1,74 @@
+[
+  {
+    "id": "109654321234567890",
+    "created_at": "2023-01-15T12:00:00Z",
+    "in_reply_to_id": null,
+    "in_reply_to_account_id": null,
+    "sensitive": false,
+    "spoiler_text": "",
+    "visibility": "public",
+    "language": "ja",
+    "uri": "https://example.social/users/testuser/statuses/109654321234567890",
+    "url": "https://example.social/@testuser/109654321234567890",
+    "replies_count": 0,
+    "reblogs_count": 1,
+    "favourites_count": 3,
+    "content": "<p>Hello, this is a test post from the Mastodon fixture.</p>",
+    "reblog": null,
+    "account": {
+      "id": "42",
+      "username": "testuser",
+      "acct": "testuser@example.social",
+      "display_name": "Test User",
+      "url": "https://example.social/@testuser"
+    },
+    "media_attachments": [],
+    "mentions": [],
+    "tags": [],
+    "application": null
+  },
+  {
+    "id": "109654321234567891",
+    "created_at": "2023-01-16T09:30:00Z",
+    "in_reply_to_id": null,
+    "in_reply_to_account_id": null,
+    "sensitive": false,
+    "spoiler_text": "",
+    "visibility": "public",
+    "language": "ja",
+    "uri": "https://example.social/users/testuser/statuses/109654321234567891",
+    "url": "https://example.social/@testuser/109654321234567891",
+    "replies_count": 2,
+    "reblogs_count": 0,
+    "favourites_count": 5,
+    "content": "<p>Second post with an image attachment.</p>",
+    "reblog": null,
+    "account": {
+      "id": "42",
+      "username": "testuser",
+      "acct": "testuser@example.social",
+      "display_name": "Test User",
+      "url": "https://example.social/@testuser"
+    },
+    "media_attachments": [
+      {
+        "id": "200",
+        "type": "image",
+        "url": "https://files.example.social/media/photo.jpg",
+        "preview_url": "https://files.example.social/media/photo_thumb.jpg",
+        "description": "A sample image"
+      }
+    ],
+    "mentions": [],
+    "tags": [
+      {
+        "name": "golang",
+        "url": "https://example.social/tags/golang"
+      }
+    ],
+    "application": {
+      "name": "Web",
+      "website": null
+    }
+  }
+]

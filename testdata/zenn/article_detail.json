@@ -1,0 +1,32 @@
+{
+  "article": {
+    "id": 1001,
+    "slug": "go-125-new-features",
+    "title": "Go 1.25の新機能まとめ",
+    "post_type": "Article",
+    "article_type": "tech",
+    "emoji": "🚀",
+    "body_letters_count": 3200,
+    "comments_count": 5,
+    "liked_count": 42,
+    "bookmarked_count": 18,
+    "published_at": "2025-01-15T12:00:00Z",
+    "body_updated_at": "2025-01-16T08:00:00Z",
+    "path": "/osak/articles/go-125-new-features",
+    "user": {
+      "id": 99,
+      "username": "osak",
+      "name": "osak",
+      "avatar_small_url": "https://example.com/avatar.png"
+    },
+    "topics": [
+      {
+        "id": 1,
+        "name": "golang",
+        "display_name": "Go",
+        "image_url": "https://example.com/golang.png"
+      }
+    ],
+    "body_html": "<h2>はじめに</h2>\n<p>Go 1.25では多くの改善が加えられました。</p>\n<ul><li>パフォーマンス改善</li><li>新しい標準ライブラリ</li></ul>"
+  }
+}
