@@ -1,3 +1,5 @@
 /solvion
 *.test
-config.json.idea/
+config.json
+.idea/
+out

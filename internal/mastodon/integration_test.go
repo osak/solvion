@@ -16,6 +16,10 @@ func TestIntegration_MastodonCollector_SinglePage(t *testing.T) {
 	fixture := fixtureStatuses(t)
 
 	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v1/accounts/verify_credentials", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"id":"1","username":"testuser","acct":"testuser","display_name":"Test User","url":"https://example.social/@testuser"}`)
+	})
 	mux.HandleFunc("/api/v1/accounts/1/statuses", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(fixture)
@@ -26,7 +30,6 @@ func TestIntegration_MastodonCollector_SinglePage(t *testing.T) {
 	cfg := config.MastodonConfig{
 		InstanceURL: srv.URL,
 		AccessToken: "test-token",
-		AccountID:   "1",
 	}
 	col := NewMastodonCollector(cfg)
 
@@ -83,16 +86,18 @@ func TestIntegration_MastodonCollector_Pagination(t *testing.T) {
 	page2 := buildPageFixture([]string{"3003"})
 
 	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v1/accounts/verify_credentials", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"id":"1","username":"testuser","acct":"testuser","display_name":"Test User","url":"https://example.social/@testuser"}`)
+	})
 	mux.HandleFunc("/api/v1/accounts/1/statuses", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		maxID := r.URL.Query().Get("max_id")
 		switch maxID {
 		case "":
-			// First page: return 2 statuses with Link header pointing to next page
 			w.Header().Set("Link", fmt.Sprintf(`<%s/api/v1/accounts/1/statuses?max_id=3001>; rel="next"`, r.Host))
 			fmt.Fprint(w, page1)
 		case "3001":
-			// Second page: return 1 status with no Link header (last page)
 			fmt.Fprint(w, page2)
 		default:
 			http.Error(w, "unexpected max_id: "+maxID, http.StatusBadRequest)
@@ -104,7 +109,6 @@ func TestIntegration_MastodonCollector_Pagination(t *testing.T) {
 	cfg := config.MastodonConfig{
 		InstanceURL: srv.URL,
 		AccessToken: "test-token",
-		AccountID:   "1",
 	}
 	col := NewMastodonCollector(cfg)
 

@@ -51,20 +51,27 @@ func buildPageFixture(ids []string) string {
 	return result
 }
 
+const verifyCredentialsResponse = `{"id":"42","username":"testuser","acct":"testuser@example.social","display_name":"Test User","url":"https://example.social/@testuser"}`
+
 func TestMastodonCollector_SinglePage(t *testing.T) {
 	ctx := t.Context()
 
 	page1 := buildPageFixture([]string{"1001", "1002", "1003"})
 
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v1/accounts/verify_credentials", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, verifyCredentialsResponse)
+	})
+	mux.HandleFunc("/api/v1/accounts/42/statuses", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		fmt.Fprint(w, page1)
-	}))
+	})
+	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
 	c := &MastodonCollector{
-		Client:    NewClient(srv.URL, "token"),
-		AccountID: "42",
+		Client: NewClient(srv.URL, "token"),
 	}
 
 	items, err := c.Collect(ctx, "")
@@ -87,31 +94,33 @@ func TestMastodonCollector_Pagination(t *testing.T) {
 	page3 := buildPageFixture([]string{"2005"})
 
 	callCount := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v1/accounts/verify_credentials", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, verifyCredentialsResponse)
+	})
+	mux.HandleFunc("/api/v1/accounts/42/statuses", func(w http.ResponseWriter, r *http.Request) {
 		callCount++
 		w.Header().Set("Content-Type", "application/json")
 		maxID := r.URL.Query().Get("max_id")
 		switch {
 		case maxID == "":
-			// First page: return page1 with Link header pointing to next page
 			w.Header().Set("Link", fmt.Sprintf(`<%s/api/v1/accounts/42/statuses?max_id=2001>; rel="next"`, r.Host))
 			fmt.Fprint(w, page1)
 		case maxID == "2001":
-			// Second page: return page2 with Link header pointing to next page
 			w.Header().Set("Link", fmt.Sprintf(`<%s/api/v1/accounts/42/statuses?max_id=2003>; rel="next"`, r.Host))
 			fmt.Fprint(w, page2)
 		case maxID == "2003":
-			// Third page: no Link header (last page)
 			fmt.Fprint(w, page3)
 		default:
 			http.Error(w, "unexpected max_id: "+maxID, http.StatusBadRequest)
 		}
-	}))
+	})
+	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
 	c := &MastodonCollector{
-		Client:    NewClient(srv.URL, "token"),
-		AccountID: "42",
+		Client: NewClient(srv.URL, "token"),
 	}
 
 	items, err := c.Collect(ctx, "")
@@ -137,17 +146,21 @@ func TestMastodonCollector_ContextCancellation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 50*time.Millisecond)
 	defer cancel()
 
-	// Server that always returns a "next" page to trigger infinite pagination
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v1/accounts/verify_credentials", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, verifyCredentialsResponse)
+	})
+	mux.HandleFunc("/api/v1/accounts/42/statuses", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Link", fmt.Sprintf(`<%s/api/v1/accounts/42/statuses?max_id=9999>; rel="next"`, r.Host))
 		fmt.Fprint(w, buildPageFixture([]string{"9999"}))
-	}))
+	})
+	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
 	c := &MastodonCollector{
-		Client:    NewClient(srv.URL, "token"),
-		AccountID: "42",
+		Client: NewClient(srv.URL, "token"),
 	}
 
 	_, err := c.Collect(ctx, "")

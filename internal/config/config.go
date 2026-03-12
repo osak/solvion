@@ -16,7 +16,6 @@ type Config struct {
 type MastodonConfig struct {
 	InstanceURL string `json:"instance_url"`
 	AccessToken string `json:"access_token"`
-	AccountID   string `json:"account_id"`
 }
 
 type ZennConfig struct {

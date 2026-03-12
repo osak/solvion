@@ -11,15 +11,13 @@ import (
 
 // MastodonCollector は Mastodon から投稿を収集する collector.Collector 実装。
 type MastodonCollector struct {
-	Client    *Client
-	AccountID string
+	Client *Client
 }
 
 // NewMastodonCollector は MastodonConfig から MastodonCollector を作成する。
 func NewMastodonCollector(cfg config.MastodonConfig) *MastodonCollector {
 	return &MastodonCollector{
-		Client:    NewClient(cfg.InstanceURL, cfg.AccessToken),
-		AccountID: cfg.AccountID,
+		Client: NewClient(cfg.InstanceURL, cfg.AccessToken),
 	}
 }
 
@@ -29,11 +27,16 @@ func (c *MastodonCollector) SourceName() string { return "mastodon" }
 // Collect はすべての新規ステータスを収集して返す。
 // sinceID が空でない場合、そのID以降のアイテムのみを返す。
 func (c *MastodonCollector) Collect(ctx context.Context, sinceID string) ([]collector.CollectedItem, error) {
+	account, err := c.Client.VerifyCredentials(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("verifying credentials: %w", err)
+	}
+
 	var items []collector.CollectedItem
 	var maxID string
 
 	for {
-		statuses, nextMaxID, err := c.Client.GetAccountStatuses(ctx, c.AccountID, GetStatusesOptions{
+		statuses, nextMaxID, err := c.Client.GetAccountStatuses(ctx, account.ID, GetStatusesOptions{
 			SinceID:        sinceID,
 			MaxID:          maxID,
 			Limit:          40,

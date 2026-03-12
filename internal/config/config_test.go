@@ -12,8 +12,7 @@ func TestLoad_ValidConfig(t *testing.T) {
 	content := `{
 		"mastodon": {
 			"instance_url": "https://mastodon.social",
-			"access_token": "token123",
-			"account_id": "42"
+			"access_token": "token123"
 		},
 		"zenn": {
 			"username": "testuser"
@@ -37,9 +36,6 @@ func TestLoad_ValidConfig(t *testing.T) {
 	}
 	if cfg.Mastodon.AccessToken != "token123" {
 		t.Errorf("Mastodon.AccessToken = %q, want %q", cfg.Mastodon.AccessToken, "token123")
-	}
-	if cfg.Mastodon.AccountID != "42" {
-		t.Errorf("Mastodon.AccountID = %q, want %q", cfg.Mastodon.AccountID, "42")
 	}
 	if cfg.Zenn.Username != "testuser" {
 		t.Errorf("Zenn.Username = %q, want %q", cfg.Zenn.Username, "testuser")

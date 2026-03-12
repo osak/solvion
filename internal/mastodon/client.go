@@ -37,6 +37,34 @@ func NewClient(instanceURL, accessToken string) *Client {
 	}
 }
 
+// VerifyCredentials は認証済みアカウントの情報を取得する。
+func (c *Client) VerifyCredentials(ctx context.Context) (Account, error) {
+	endpoint := c.InstanceURL + "/api/v1/accounts/verify_credentials"
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return Account{}, fmt.Errorf("creating request: %w", err)
+	}
+	req.Header.Set("Authorization", "Bearer "+c.AccessToken)
+
+	resp, err := c.HTTPClient.Do(req)
+	if err != nil {
+		return Account{}, fmt.Errorf("executing request: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return Account{}, fmt.Errorf("unexpected status %d: %s", resp.StatusCode, string(body))
+	}
+
+	var account Account
+	if err := jsonv2.UnmarshalRead(resp.Body, &account); err != nil {
+		return Account{}, fmt.Errorf("parsing response: %w", err)
+	}
+	slog.Debug("verified credentials", "account_id", account.ID, "username", account.Username)
+	return account, nil
+}
+
 // linkNextMaxIDRe は Link ヘッダーの rel="next" エントリから max_id を抽出する正規表現。
 var linkNextMaxIDRe = regexp.MustCompile(`<[^>]*[?&]max_id=([^&>]+)[^>]*>;\s*rel="next"`)
 
