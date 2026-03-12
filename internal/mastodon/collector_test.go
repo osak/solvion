@@ -3,7 +3,6 @@ package mastodon
 import (
 	"context"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -64,9 +63,8 @@ func TestMastodonCollector_SinglePage(t *testing.T) {
 	defer srv.Close()
 
 	c := &MastodonCollector{
-		Client:    NewClient(srv.URL, "token", slog.Default()),
+		Client:    NewClient(srv.URL, "token"),
 		AccountID: "42",
-		Logger:    slog.Default(),
 	}
 
 	items, err := c.Collect(ctx, "")
@@ -112,9 +110,8 @@ func TestMastodonCollector_Pagination(t *testing.T) {
 	defer srv.Close()
 
 	c := &MastodonCollector{
-		Client:    NewClient(srv.URL, "token", slog.Default()),
+		Client:    NewClient(srv.URL, "token"),
 		AccountID: "42",
-		Logger:    slog.Default(),
 	}
 
 	items, err := c.Collect(ctx, "")
@@ -149,9 +146,8 @@ func TestMastodonCollector_ContextCancellation(t *testing.T) {
 	defer srv.Close()
 
 	c := &MastodonCollector{
-		Client:    NewClient(srv.URL, "token", slog.Default()),
+		Client:    NewClient(srv.URL, "token"),
 		AccountID: "42",
-		Logger:    slog.Default(),
 	}
 
 	_, err := c.Collect(ctx, "")

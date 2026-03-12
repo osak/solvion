@@ -1,7 +1,6 @@
 package archive
 
 import (
-	"log/slog"
 	"os"
 	"path/filepath"
 	"testing"
@@ -18,8 +17,7 @@ func TestWriter_Write(t *testing.T) {
 	}
 	defer os.RemoveAll(tmpDir)
 
-	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
-	w := NewWriter(tmpDir, logger)
+	w := NewWriter(tmpDir)
 
 	item := collector.CollectedItem{
 		ID:          "test-item-123",
@@ -61,8 +59,7 @@ func TestWriter_Write_CreatesDirectory(t *testing.T) {
 
 	// 存在しないサブディレクトリを使う
 	outputDir := filepath.Join(tmpDir, "nonexistent", "nested")
-	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	w := NewWriter(outputDir, logger)
+	w := NewWriter(outputDir)
 
 	item := collector.CollectedItem{
 		ID:          "slug-abc",
@@ -92,8 +89,7 @@ func TestWriter_Write_Overwrites(t *testing.T) {
 	}
 	defer os.RemoveAll(tmpDir)
 
-	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
-	w := NewWriter(tmpDir, logger)
+	w := NewWriter(tmpDir)
 
 	item := collector.CollectedItem{
 		ID:          "overwrite-test",

@@ -2,7 +2,6 @@ package mastodon
 
 import (
 	"fmt"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -29,8 +28,7 @@ func TestIntegration_MastodonCollector_SinglePage(t *testing.T) {
 		AccessToken: "test-token",
 		AccountID:   "1",
 	}
-	logger := slog.Default()
-	col := NewMastodonCollector(cfg, logger)
+	col := NewMastodonCollector(cfg)
 
 	ctx := t.Context()
 	items, err := col.Collect(ctx, "")
@@ -42,7 +40,7 @@ func TestIntegration_MastodonCollector_SinglePage(t *testing.T) {
 	}
 
 	tmpDir := t.TempDir()
-	w := archive.NewWriter(tmpDir, logger)
+	w := archive.NewWriter(tmpDir)
 	for _, item := range items {
 		if err := w.Write(col.SourceName(), item); err != nil {
 			t.Fatalf("Write() error = %v", err)
@@ -108,8 +106,7 @@ func TestIntegration_MastodonCollector_Pagination(t *testing.T) {
 		AccessToken: "test-token",
 		AccountID:   "1",
 	}
-	logger := slog.Default()
-	col := NewMastodonCollector(cfg, logger)
+	col := NewMastodonCollector(cfg)
 
 	ctx := t.Context()
 	items, err := col.Collect(ctx, "")
@@ -121,7 +118,7 @@ func TestIntegration_MastodonCollector_Pagination(t *testing.T) {
 	}
 
 	tmpDir := t.TempDir()
-	w := archive.NewWriter(tmpDir, logger)
+	w := archive.NewWriter(tmpDir)
 	for _, item := range items {
 		if err := w.Write(col.SourceName(), item); err != nil {
 			t.Fatalf("Write() error = %v", err)

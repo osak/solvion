@@ -2,7 +2,6 @@ package zenn
 
 import (
 	"context"
-	"log/slog"
 	"time"
 
 	"github.com/osak/solvion/internal/collector"
@@ -13,31 +12,27 @@ import (
 type ArticleCollector struct {
 	Client   *Client
 	Username string
-	Logger   *slog.Logger
 }
 
 // ScrapCollector は Zenn のスクラップを収集する。
 type ScrapCollector struct {
 	Client   *Client
 	Username string
-	Logger   *slog.Logger
 }
 
 // NewArticleCollector は設定から ArticleCollector を生成する。
-func NewArticleCollector(cfg config.ZennConfig, logger *slog.Logger) *ArticleCollector {
+func NewArticleCollector(cfg config.ZennConfig) *ArticleCollector {
 	return &ArticleCollector{
-		Client:   NewClient(logger),
+		Client:   NewClient(),
 		Username: cfg.Username,
-		Logger:   logger,
 	}
 }
 
 // NewScrapCollector は設定から ScrapCollector を生成する。
-func NewScrapCollector(cfg config.ZennConfig, logger *slog.Logger) *ScrapCollector {
+func NewScrapCollector(cfg config.ZennConfig) *ScrapCollector {
 	return &ScrapCollector{
-		Client:   NewClient(logger),
+		Client:   NewClient(),
 		Username: cfg.Username,
-		Logger:   logger,
 	}
 }
 

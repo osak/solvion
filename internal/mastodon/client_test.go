@@ -2,7 +2,6 @@ package mastodon
 
 import (
 	"fmt"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -19,7 +18,7 @@ func fixtureStatuses(t *testing.T) []byte {
 }
 
 func newTestClient(serverURL string) *Client {
-	return NewClient(serverURL, "test-token", slog.Default())
+	return NewClient(serverURL, "test-token")
 }
 
 func TestGetAccountStatuses_Basic(t *testing.T) {

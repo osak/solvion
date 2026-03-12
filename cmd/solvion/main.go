@@ -34,7 +34,7 @@ func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: logLevel}))
 	slog.SetDefault(logger)
 
-	if err := run(context.Background(), *configPath, *source, *outputDir, *sinceID, logger); err != nil {
+	if err := run(context.Background(), *configPath, *source, *outputDir, *sinceID); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
@@ -48,7 +48,7 @@ func defaultConfigPath() string {
 	return filepath.Join(home, ".config", "solvion", "config.json")
 }
 
-func run(ctx context.Context, configPath, source, outputDirOverride, sinceID string, logger *slog.Logger) error {
+func run(ctx context.Context, configPath, source, outputDirOverride, sinceID string) error {
 	cfg, err := config.Load(configPath)
 	if err != nil {
 		return fmt.Errorf("loading config from %s: %w", configPath, err)
@@ -61,22 +61,22 @@ func run(ctx context.Context, configPath, source, outputDirOverride, sinceID str
 		cfg.OutputDir = "./archive"
 	}
 
-	writer := archive.NewWriter(cfg.OutputDir, logger)
+	writer := archive.NewWriter(cfg.OutputDir)
 
 	// コレクターを選択
 	var collectors []collector.Collector
 	switch source {
 	case "mastodon":
-		collectors = []collector.Collector{mastodonpkg.NewMastodonCollector(cfg.Mastodon, logger)}
+		collectors = []collector.Collector{mastodonpkg.NewMastodonCollector(cfg.Mastodon)}
 	case "zenn-articles":
-		collectors = []collector.Collector{zennpkg.NewArticleCollector(cfg.Zenn, logger)}
+		collectors = []collector.Collector{zennpkg.NewArticleCollector(cfg.Zenn)}
 	case "zenn-scraps":
-		collectors = []collector.Collector{zennpkg.NewScrapCollector(cfg.Zenn, logger)}
+		collectors = []collector.Collector{zennpkg.NewScrapCollector(cfg.Zenn)}
 	case "all":
 		collectors = []collector.Collector{
-			mastodonpkg.NewMastodonCollector(cfg.Mastodon, logger),
-			zennpkg.NewArticleCollector(cfg.Zenn, logger),
-			zennpkg.NewScrapCollector(cfg.Zenn, logger),
+			mastodonpkg.NewMastodonCollector(cfg.Mastodon),
+			zennpkg.NewArticleCollector(cfg.Zenn),
+			zennpkg.NewScrapCollector(cfg.Zenn),
 		}
 	default:
 		return fmt.Errorf("unknown source: %s", source)
@@ -91,7 +91,7 @@ func run(ctx context.Context, configPath, source, outputDirOverride, sinceID str
 	for _, col := range collectors {
 		col := col
 		wg.Go(func() {
-			logger.Info("collecting", "source", col.SourceName())
+			slog.Info("collecting", "source", col.SourceName())
 			items, err := col.Collect(ctx, sinceID)
 			if err != nil {
 				mu.Lock()
@@ -107,7 +107,7 @@ func run(ctx context.Context, configPath, source, outputDirOverride, sinceID str
 					return
 				}
 			}
-			logger.Info("done", "source", col.SourceName(), "items", len(items))
+			slog.Info("done", "source", col.SourceName(), "items", len(items))
 		})
 	}
 	wg.Wait()

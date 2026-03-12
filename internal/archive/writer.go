@@ -11,11 +11,10 @@ import (
 
 type Writer struct {
 	OutputDir string
-	Logger    *slog.Logger
 }
 
-func NewWriter(outputDir string, logger *slog.Logger) *Writer {
-	return &Writer{OutputDir: outputDir, Logger: logger}
+func NewWriter(outputDir string) *Writer {
+	return &Writer{OutputDir: outputDir}
 }
 
 // Write は item を 2 ファイルとして OutputDir/sourceName/id.txt および .json に書き出す。
@@ -29,13 +28,13 @@ func (w *Writer) Write(sourceName string, item collector.CollectedItem) error {
 	if err := os.WriteFile(txtPath, []byte(item.TextContent), 0644); err != nil {
 		return fmt.Errorf("writing text file %s: %w", txtPath, err)
 	}
-	w.Logger.Debug("wrote text file", "path", txtPath)
+	slog.Debug("wrote text file", "path", txtPath)
 
 	jsonPath := filepath.Join(dir, item.ID+".json")
 	if err := os.WriteFile(jsonPath, item.JSONContent, 0644); err != nil {
 		return fmt.Errorf("writing json file %s: %w", jsonPath, err)
 	}
-	w.Logger.Debug("wrote json file", "path", jsonPath)
+	slog.Debug("wrote json file", "path", jsonPath)
 
 	return nil
 }

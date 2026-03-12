@@ -2,7 +2,6 @@ package zenn
 
 import (
 	"fmt"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -43,17 +42,14 @@ func TestIntegration_ZennArticleCollector(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 
-	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	client := &Client{
 		BaseURL:    srv.URL,
 		HTTPClient: srv.Client(),
-		Logger:     logger,
 	}
 
 	col := &ArticleCollector{
 		Client:   client,
 		Username: "testuser",
-		Logger:   logger,
 	}
 
 	ctx := t.Context()
@@ -82,7 +78,7 @@ func TestIntegration_ZennArticleCollector(t *testing.T) {
 
 	// archive.Writer でファイルに書き出す
 	tmpDir := t.TempDir()
-	w := archive.NewWriter(tmpDir, logger)
+	w := archive.NewWriter(tmpDir)
 	for _, item := range items {
 		if err := w.Write(col.SourceName(), item); err != nil {
 			t.Fatalf("Write: %v", err)
@@ -166,17 +162,14 @@ func TestIntegration_ZennScrapCollector(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 
-	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	client := &Client{
 		BaseURL:    srv.URL,
 		HTTPClient: srv.Client(),
-		Logger:     logger,
 	}
 
 	col := &ScrapCollector{
 		Client:   client,
 		Username: "testuser",
-		Logger:   logger,
 	}
 
 	ctx := t.Context()
@@ -212,7 +205,7 @@ func TestIntegration_ZennScrapCollector(t *testing.T) {
 
 	// archive.Writer でファイルに書き出す
 	tmpDir := t.TempDir()
-	w := archive.NewWriter(tmpDir, logger)
+	w := archive.NewWriter(tmpDir)
 	for _, item := range items {
 		if err := w.Write(col.SourceName(), item); err != nil {
 			t.Fatalf("Write: %v", err)
@@ -374,17 +367,14 @@ func TestIntegration_ZennArticleCollector_Pagination(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 
-	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	client := &Client{
 		BaseURL:    srv.URL,
 		HTTPClient: srv.Client(),
-		Logger:     logger,
 	}
 
 	col := &ArticleCollector{
 		Client:   client,
 		Username: "testuser",
-		Logger:   logger,
 	}
 
 	ctx := t.Context()
@@ -417,7 +407,7 @@ func TestIntegration_ZennArticleCollector_Pagination(t *testing.T) {
 
 	// archive.Writer でファイルに書き出す（フルパスのテスト）
 	tmpDir := t.TempDir()
-	w := archive.NewWriter(tmpDir, logger)
+	w := archive.NewWriter(tmpDir)
 	for _, item := range items {
 		if err := w.Write(col.SourceName(), item); err != nil {
 			t.Fatalf("Write: %v", err)

@@ -26,16 +26,14 @@ type Client struct {
 	InstanceURL string
 	AccessToken string
 	HTTPClient  *http.Client
-	Logger      *slog.Logger
 }
 
 // NewClient は新しい Client を作成する。
-func NewClient(instanceURL, accessToken string, logger *slog.Logger) *Client {
+func NewClient(instanceURL, accessToken string) *Client {
 	return &Client{
 		InstanceURL: instanceURL,
 		AccessToken: accessToken,
 		HTTPClient:  &http.Client{},
-		Logger:      logger,
 	}
 }
 
@@ -69,7 +67,7 @@ func (c *Client) GetAccountStatuses(ctx context.Context, accountID string, opts 
 
 	req.Header.Set("Authorization", "Bearer "+c.AccessToken)
 
-	c.Logger.Debug("fetching statuses", "url", req.URL.String())
+	slog.Debug("fetching statuses", "url", req.URL.String())
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
@@ -94,7 +92,7 @@ func (c *Client) GetAccountStatuses(ctx context.Context, accountID string, opts 
 
 	nextMaxID := parseLinkNextMaxID(resp.Header.Get("Link"))
 
-	c.Logger.Debug("fetched statuses", "count", len(statuses), "nextMaxID", nextMaxID)
+	slog.Debug("fetched statuses", "count", len(statuses), "nextMaxID", nextMaxID)
 
 	return statuses, nextMaxID, nil
 }

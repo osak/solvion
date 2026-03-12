@@ -13,15 +13,13 @@ import (
 type MastodonCollector struct {
 	Client    *Client
 	AccountID string
-	Logger    *slog.Logger
 }
 
 // NewMastodonCollector は MastodonConfig から MastodonCollector を作成する。
-func NewMastodonCollector(cfg config.MastodonConfig, logger *slog.Logger) *MastodonCollector {
+func NewMastodonCollector(cfg config.MastodonConfig) *MastodonCollector {
 	return &MastodonCollector{
-		Client:    NewClient(cfg.InstanceURL, cfg.AccessToken, logger),
+		Client:    NewClient(cfg.InstanceURL, cfg.AccessToken),
 		AccountID: cfg.AccountID,
-		Logger:    logger,
 	}
 }
 
@@ -63,6 +61,6 @@ func (c *MastodonCollector) Collect(ctx context.Context, sinceID string) ([]coll
 		}
 	}
 
-	c.Logger.Info("collected mastodon statuses", "count", len(items))
+	slog.Info("collected mastodon statuses", "count", len(items))
 	return items, nil
 }

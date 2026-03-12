@@ -3,7 +3,6 @@ package zenn
 import (
 	"context"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -74,7 +73,6 @@ func (m *mockZennServer) newServer(t *testing.T) *Client {
 	return &Client{
 		BaseURL:    srv.URL,
 		HTTPClient: srv.Client(),
-		Logger:     slog.New(slog.NewTextHandler(os.Stderr, nil)),
 	}
 }
 
@@ -102,7 +100,6 @@ func TestArticleCollector_Collect_SinglePage(t *testing.T) {
 	c := &ArticleCollector{
 		Client:   client,
 		Username: "osak",
-		Logger:   slog.New(slog.NewTextHandler(os.Stderr, nil)),
 	}
 
 	items, err := c.Collect(t.Context(), "")
@@ -219,13 +216,11 @@ func TestArticleCollector_Collect_Pagination(t *testing.T) {
 	client := &Client{
 		BaseURL:    srv.URL,
 		HTTPClient: srv.Client(),
-		Logger:     slog.New(slog.NewTextHandler(os.Stderr, nil)),
 	}
 
 	c := &ArticleCollector{
 		Client:   client,
 		Username: "osak",
-		Logger:   slog.New(slog.NewTextHandler(os.Stderr, nil)),
 	}
 
 	items, err := c.Collect(t.Context(), "")
@@ -252,7 +247,6 @@ func TestArticleCollector_Collect_SinceID(t *testing.T) {
 	c := &ArticleCollector{
 		Client:   client,
 		Username: "osak",
-		Logger:   slog.New(slog.NewTextHandler(os.Stderr, nil)),
 	}
 
 	// sinceID に唯一の記事のスラッグを渡すと空スライスが返る
@@ -277,7 +271,6 @@ func TestArticleCollector_Collect_SinceID_NotFound(t *testing.T) {
 	c := &ArticleCollector{
 		Client:   client,
 		Username: "osak",
-		Logger:   slog.New(slog.NewTextHandler(os.Stderr, nil)),
 	}
 
 	// sinceID が存在しない場合は全件返す
@@ -302,7 +295,6 @@ func TestScrapCollector_Collect_SinglePage(t *testing.T) {
 	c := &ScrapCollector{
 		Client:   client,
 		Username: "osak",
-		Logger:   slog.New(slog.NewTextHandler(os.Stderr, nil)),
 	}
 
 	items, err := c.Collect(t.Context(), "")
@@ -329,7 +321,6 @@ func TestScrapCollector_Collect_SinceID(t *testing.T) {
 	c := &ScrapCollector{
 		Client:   client,
 		Username: "osak",
-		Logger:   slog.New(slog.NewTextHandler(os.Stderr, nil)),
 	}
 
 	items, err := c.Collect(t.Context(), "abc123")
@@ -419,7 +410,6 @@ func TestArticleCollector_Collect_ContextCancelled(t *testing.T) {
 	c := &ArticleCollector{
 		Client:   client,
 		Username: "osak",
-		Logger:   slog.New(slog.NewTextHandler(os.Stderr, nil)),
 	}
 
 	ctx, cancel := context.WithCancel(t.Context())

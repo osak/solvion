@@ -13,15 +13,13 @@ import (
 type Client struct {
 	BaseURL    string // デフォルト "https://zenn.dev"
 	HTTPClient *http.Client
-	Logger     *slog.Logger
 }
 
 // NewClient は新しい Client を生成する。
-func NewClient(logger *slog.Logger) *Client {
+func NewClient() *Client {
 	return &Client{
 		BaseURL:    "https://zenn.dev",
 		HTTPClient: &http.Client{},
-		Logger:     logger,
 	}
 }
 
@@ -33,7 +31,7 @@ func (c *Client) get(ctx context.Context, rawURL string, v any) error {
 	}
 	req.Header.Set("User-Agent", "solvion/1.0")
 
-	c.Logger.DebugContext(ctx, "zenn API request", "url", rawURL)
+	slog.DebugContext(ctx, "zenn API request", "url", rawURL)
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {

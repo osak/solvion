@@ -1,7 +1,6 @@
 package zenn
 
 import (
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -15,7 +14,6 @@ func newTestClient(t *testing.T, mux *http.ServeMux) *Client {
 	return &Client{
 		BaseURL:    srv.URL,
 		HTTPClient: srv.Client(),
-		Logger:     slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug})),
 	}
 }
 
